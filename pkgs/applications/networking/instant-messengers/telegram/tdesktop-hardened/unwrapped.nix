@@ -50,15 +50,21 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "tdesktop-hardened-unwrapped";
-  version = "0.0.24";
+  version = "0.0.25";
 
   src = fetchFromGitHub {
     owner = "fmeef";
     repo = "tdesktop-hardened";
     rev = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-gqmGAa4LmaLUdguXOuaC7yG1/hqd5j9UDsih8mfzbl4=";
+    hash = "sha256-FeX7V+F8q272hAsMIJqnC0EgJzBfdxHrTcyrSqfhpDY=";
   };
+
+  postPatch = ''
+    substituteInPlace Telegram/cmake/telegram_apple_swift_runtime.cmake \
+     --replace-warn 'COMMAND "''${swift_bin_dir}/swift-stdlib-tool"' 'COMMAND true' \
+     --replace-warn 'COMMAND xcrun swift-stdlib-tool'                'COMMAND true'
+  '';
 
   nativeBuildInputs = [
     pkg-config
