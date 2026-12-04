@@ -6,13 +6,14 @@
   nodejs_26,
   npmHooks,
   fetchNpmDeps,
-  callPackage,
+  nix-update-script,
+  dart-sass,
   makeWrapper,
   gcc,
 }:
 buildDotnetModule (finalAttrs: {
   pname = "cleanuparr";
-  version = "2.10.12";
+  version = "2.11.2";
 
   strictDeps = true;
   __structuredAttrs = true;
@@ -21,7 +22,7 @@ buildDotnetModule (finalAttrs: {
     owner = "Cleanuparr";
     repo = "Cleanuparr";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-V3KnWvYNJzTCO6alLwAtuXD8e20q8FOf2IeBymBVen4=";
+    hash = "sha256-KMa8ePF682GnXRLuTL9SXYjLJDz14v5Geglk1vFL6vw=";
   };
 
   dotnet-sdk = dotnetCorePackages.sdk_10_0;
@@ -33,14 +34,10 @@ buildDotnetModule (finalAttrs: {
 
   nugetDeps = ./cleanuparr-deps.json;
 
-  projectReferences = [
-    finalAttrs.passthru.transmission-api-rpc
-    finalAttrs.passthru.qbittorrent-net-client
-  ];
-
   nativeBuildInputs = [
     nodejs_26
     nodejs_26.python
+    dart-sass
     gcc
     (npmHooks.override { nodejs = nodejs_26; }).npmConfigHook
     makeWrapper
@@ -51,11 +48,15 @@ buildDotnetModule (finalAttrs: {
   npmDeps = fetchNpmDeps {
     name = "cleanuparr-npm-deps";
     src = "${finalAttrs.src}/code/frontend";
-    hash = "sha256-Asc1QdoU0xAYmwgOkOycvtjDKsA+DMvy52GDW7VzBnA=";
+    hash = "sha256-dVIrK9dplcG+T49AwlShOHZePbNumDwM94MQ+QMTIK4=";
   };
 
   preBuild = ''
     cd code/frontend
+    substituteInPlace node_modules/sass-embedded/dist/lib/src/compiler-path.js \
+      --replace-fail \
+        'compilerCommand = (() => {' \
+        'compilerCommand = (() => { return ["${lib.getExe dart-sass}"];'
     npm run build
     cd ../..
 
@@ -69,9 +70,7 @@ buildDotnetModule (finalAttrs: {
   '';
 
   passthru = {
-    transmission-api-rpc = callPackage ./transmission-api-rpc.nix { };
-    qbittorrent-net-client = callPackage ./qbittorrent-net-client.nix { };
-    updateScript = ./update-script.sh;
+    updateScript = nix-update-script { };
   };
 
   meta = {

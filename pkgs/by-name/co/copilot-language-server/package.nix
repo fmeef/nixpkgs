@@ -13,14 +13,14 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "copilot-language-server";
-  version = "1.565.3";
+  version = "1.574.3";
 
   strictDeps = true;
   __structuredAttrs = true;
 
   src = fetchzip {
     url = "https://github.com/github/copilot-language-server-release/releases/download/${finalAttrs.version}/copilot-language-server-js-${finalAttrs.version}.zip";
-    hash = "sha256-YYzUQWbO2PrX1JI4BZbIOP39dN6v/p4Z+MLuP6G2pQQ=";
+    hash = "sha256-PXNOs1V9YXToWm7rz86PB/WSjsciuXayqZtPRjKoUzg=";
     stripRoot = false;
   };
 

@@ -6,16 +6,16 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "terragrunt-atlantis-config";
-  version = "1.21.1";
+  version = "1.26.3";
 
   src = fetchFromGitHub {
-    owner = "transcend-io";
+    owner = "dbccompany";
     repo = "terragrunt-atlantis-config";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-lh5c5+Lj2jb9BrM3piG9ERUjluiN0f/sPYp4OyKzYBw=";
+    hash = "sha256-MR+r1FEF1805SggIanM8S9N0/L8YuU8OA9vW0S0ZfVg=";
   };
 
-  vendorHash = "sha256-brTFOsO2tgWlli1z0W0DGh7114iSlTMHlSZWoFmGdAs=";
+  vendorHash = "sha256-K+K0PhgD+TnyNt0LkTu8DhbFlsDwb6QDzq+GU6u3bhw=";
 
   env.CGO_ENABLED = 0;
 
@@ -32,8 +32,8 @@ buildGoModule (finalAttrs: {
   __structuredAttrs = true;
 
   meta = {
-    homepage = "https://github.com/transcend-io/terragrunt-atlantis-config";
-    changelog = "https://github.com/transcend-io/terragrunt-atlantis-config/releases/tag/v${finalAttrs.version}";
+    homepage = "https://github.com/dbccompany/terragrunt-atlantis-config";
+    changelog = "https://github.com/dbccompany/terragrunt-atlantis-config/releases/tag/v${finalAttrs.version}";
     description = "Generate Atlantis Config for Terragrunt projects";
     mainProgram = "terragrunt-atlantis-config";
     license = lib.licenses.mit;

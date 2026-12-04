@@ -1053,10 +1053,10 @@ src: {
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1w3d5dhx4vjd707ihkcmq7fy78p5fgawcjdqw2byxnfw32gzgkbr";
+      sha256 = "1kcqbgxqyb9bidf8ygfcw0f75knqli9sm4f9mavmcfcqis6rvc78";
       type = "gem";
     };
-    version = "0.5.10.1";
+    version = "0.6.2.2";
   };
   CFPropertyList = {
     dependencies = [
@@ -1346,10 +1346,10 @@ src: {
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1rbdzl9n8ppyp38y75hw06s17kp922ybj6jfvhz52p83dg6xpm6m";
+      sha256 = "0higp0ncrbjskq5qbxq1wnidc6i8ifrr3nsfn2ad38mm3b1nd39c";
       type = "gem";
     };
-    version = "1.3.1";
+    version = "1.4.0";
   };
   countries = {
     dependencies = [
@@ -2858,10 +2858,10 @@ src: {
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "0rdgh1q747kfhn9l4frdwhpjaaz99zqkfgjd40fjb1az0rwq2l51";
+      sha256 = "1amfc5zgl3jqdf8ci7amsrw4lhx89hw7i0h75nmsrah5ri635cd3";
       type = "gem";
     };
-    version = "19.4.0";
+    version = "19.4.2";
   };
   gitlab = {
     dependencies = [
@@ -4096,10 +4096,10 @@ src: {
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1amb4f0hgwdlz9dzblfpsidays3mb4cg65plwr0m6x1vp0pgvsqs";
+      sha256 = "07xh10d3bzp2k555z5mslkfivappvg5qmq20ldbra75swhfj612g";
       type = "gem";
     };
-    version = "2.0.26";
+    version = "2.0.27";
   };
   grape = {
     dependencies = [
@@ -10587,10 +10587,10 @@ src: {
     platforms = [ ];
     source = {
       remotes = [ "https://rubygems.org" ];
-      sha256 = "1z710ndfr9yajywhji8mr5gc3j3wnr0alq754q15nh7k73wgbrlv";
+      sha256 = "07al0ka7vbx0x3g26g7hx7r5g84z06wm1l07xai2m2f2fmbckrxr";
       type = "gem";
     };
-    version = "3.4.3";
+    version = "3.4.4";
   };
   webfinger = {
     dependencies = [

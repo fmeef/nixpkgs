@@ -19,14 +19,14 @@
 
 buildPythonPackage (finalAttrs: {
   pname = "midea-local";
-  version = "15.0.0";
+  version = "15.2.1";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "midea-lan";
     repo = "midea-local";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-I192LNuG2Efxdv4JwN2bLqmSm4E5M0q4ksMwC3t3bvk=";
+    hash = "sha256-rgryUG5uvmGw5j0fZY0dr+4jHLj2qDAbj8CkI+FA7OM=";
   };
 
   postPatch = ''
@@ -46,6 +46,11 @@ buildPythonPackage (finalAttrs: {
     pycryptodome
     platformdirs
     typing-extensions
+  ];
+
+  pythonRelaxDeps = [
+    "pycryptodome"
+    "platformdirs"
   ];
 
   nativeCheckInputs = [

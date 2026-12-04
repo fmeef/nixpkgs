@@ -33,6 +33,8 @@
   ],
   # Strip most of attributes when evaluating to spare memory usage
   scrubJobs ? true,
+  # Prefix to prepend for the aggregated channel blockers
+  jobsetPrefix ? null,
   # Attributes passed to nixpkgs. Don't build packages marked as unfree.
   nixpkgsArgs ? {
     config = {
@@ -77,25 +79,25 @@ let
   inherit (release-lib) mapTestOn pkgs;
 
   inherit (release-lib.lib)
-    collect
     concatLists
-    elem
+    concatMap
     filter
     genAttrs
     hasInfix
     hasSuffix
     id
-    isDerivation
-    optionals
     ;
+
+  inherit (builtins) isNull;
 
   inherit (release-lib.lib.attrsets) unionOfDisjoint;
 
-  supportDarwin = elem "aarch64-darwin" supportedSystems;
-
-  onSupported = x: map (system: x.${system}) supportedSystems;
-  onSupportedLinux = x: map (system: x.${system}) (filter (hasSuffix "-linux") supportedSystems);
-  onSupportedDarwin = x: map (system: x.${system}) (filter (hasSuffix "-darwin") supportedSystems);
+  prefixJob = x: "${if isNull jobsetPrefix then "" else "${jobsetPrefix}."}${x}";
+  onSupported = x: map (system: prefixJob "${x}.${system}") supportedSystems;
+  onSupportedLinux =
+    x: map (system: prefixJob "${x}.${system}") (filter (hasSuffix "-linux") supportedSystems);
+  onSupportedDarwin =
+    x: map (system: prefixJob "${x}.${system}") (filter (hasSuffix "-darwin") supportedSystems);
 
   nonPackageJobs = {
     tarball = import ./make-tarball.nix {
@@ -118,51 +120,60 @@ let
       meta.description = "Release-critical builds for the Nixpkgs unstable channel";
       constituents = concatLists [
         [
-          jobs.tarball
-          jobs.release-checks
-          jobs.metrics
-          jobs.manual
+          # Published nixpkgs
+          (prefixJob "tarball")
+          # Sanity
+          (prefixJob "release-checks")
+          # Hydra Debuging
+          (prefixJob "metrics")
+          # Docs
+          (prefixJob "manual")
         ]
-        (collect isDerivation jobs.stdenvBootstrapTools)
-        (onSupported jobs.tests.lib-tests)
-        (onSupported jobs.tests.pkgs-lib.formats-tests)
-        (onSupported jobs.stdenv)
-        (onSupported jobs.cargo)
-        (onSupported jobs.go)
-        (onSupportedLinux jobs.linux)
-        (onSupported jobs.nix)
-        (onSupported jobs.pandoc)
-        (onSupported jobs.python3)
-        # Needed by contributors to test PRs (by inclusion of the PR template)
-        (onSupported jobs.nixpkgs-review)
+        # Bootstrapping
+        (concatMap (config: [
+          (prefixJob "stdenvBootstrapTools.${config}.build")
+          (prefixJob "stdenvBootstrapTools.${config}.test")
+        ]) bootstrapConfigs)
+
+        # Lib
+        (onSupported "tests.lib-tests")
+        (onSupported "tests.pkgs-lib.formats-tests")
+
+        # Core
+        (onSupported "stdenv")
+        (onSupported "nix")
+        (onSupported "git")
+
+        # Depends on packages that need to be built on Linux
+        (onSupportedDarwin "darwin.linux-builder")
+        (onSupportedDarwin "darwin.linux-builder-vz")
+
+        # Basic Language support
+        (onSupported "cargo")
+        (onSupported "go")
+        (onSupported "python3")
+
+        # Linux Kernel
+        (onSupportedLinux "linux")
+
+        # Docs
+        (onSupported "pandoc")
+
         # Needed for support
-        (onSupported jobs.nix-info)
-        (onSupported jobs.nix-info-tested)
-        # Ensure that X11/GTK are in order.
-        (onSupportedLinux jobs.firefox-unwrapped)
-        (onSupported jobs.cachix)
-        (onSupported jobs.devenv)
-        (onSupported jobs.git)
-        (onSupported jobs.mariadb)
-        (onSupported jobs.vim)
-        (onSupported jobs.inkscape)
-        (onSupported jobs.qt5.qtmultimedia)
-        (onSupportedDarwin jobs.darwin.linux-builder)
+        (onSupported "nix-info")
+        (onSupported "nix-info-tested")
 
-        /*
-          TODO: re-add tests; context: https://github.com/NixOS/nixpkgs/commit/36587a587ab191eddd868179d63c82cdd5dee21b
+        # Default Browser
+        (onSupportedLinux "firefox-unwrapped")
 
-          jobs.tests.cc-wrapper.default.x86_64-linux
+        # Default Editor
+        (onSupported "nano")
 
-          # broken see issue #40038
+        # Sanity check for GTK
+        (onSupported "inkscape")
 
-          jobs.tests.cc-wrapper.llvmPackages.clang.x86_64-linux
-          jobs.tests.cc-wrapper.llvmPackages.libcxx.x86_64-linux
-          jobs.tests.cc-multilib-gcc.x86_64-linux
-          jobs.tests.cc-multilib-clang.x86_64-linux
-          jobs.tests.stdenv-inputs.x86_64-linux
-          jobs.tests.stdenv.hooks.patch-shebangs.x86_64-linux
-        */
+        # Sanity check for QT
+        (onSupported "audacity")
       ];
     };
 
