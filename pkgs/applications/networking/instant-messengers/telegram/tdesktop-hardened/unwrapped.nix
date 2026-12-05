@@ -30,6 +30,7 @@
   boost,
   ada,
   pango,
+  libpulseaudio,
   tlottie,
   libfido2,
   libavif,
@@ -132,6 +133,8 @@ stdenv.mkDerivation (finalAttrs: {
     kcoreaddons
     hunspell
     pango
+    # headers for lib_webrtc's loopback ADM, libpulse itself is dlopen'ed
+    libpulseaudio
   ]
   ++ lib.optionals stdenv.hostPlatform.isDarwin [
     apple-sdk_15
