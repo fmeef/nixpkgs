@@ -56,6 +56,9 @@ stdenv.mkDerivation (finalAttrs: {
   dontWrapGApps = true;
   dontWrapQtApps = stdenv.hostPlatform.isDarwin;
 
+  # keep the signature (and pinned cdhash) of the widget helper intact
+  stripExclude = [ "TelegramWidgetHelper" ];
+
   installPhase = ''
     runHook preInstall
     cp -r "$unwrapped" "$out"
